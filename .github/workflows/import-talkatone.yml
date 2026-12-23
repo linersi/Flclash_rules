@@ -1,0 +1,43 @@
+name: Import Talkatone MRS
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/import-talkatone.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Talkatone MRS from Clash_rules
+        run: |
+          set -euo pipefail
+          mkdir -p talkatone
+          base="https://raw.githubusercontent.com/linersi/Clash_rules/main"
+          curl -fsSL -o talkatone/Talkatone_Ads.mrs "$base/Talkatone_Ads.mrs"
+          curl -fsSL -o talkatone/Talkatone_domain.mrs "$base/Talkatone_domain.mrs"
+          curl -fsSL -o talkatone/Talkatone_ip.mrs "$base/Talkatone_ip.mrs"
+          # also keep root-level copies for address compatibility
+          cp talkatone/Talkatone_Ads.mrs Talkatone_Ads.mrs
+          cp talkatone/Talkatone_domain.mrs Talkatone_domain.mrs
+          cp talkatone/Talkatone_ip.mrs Talkatone_ip.mrs
+          ls -lh talkatone/ Talkatone_*.mrs
+
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add talkatone/ Talkatone_Ads.mrs Talkatone_domain.mrs Talkatone_ip.mrs
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "chore: import Talkatone MRS rules from Clash_rules"
+          git push
