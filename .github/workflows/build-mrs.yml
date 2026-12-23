@@ -1,0 +1,55 @@
+name: Build MRS
+
+on:
+  push:
+    paths:
+      - 'claude/claude_domains.txt'
+      - 'claude/claude_ips.txt'
+      - '.github/workflows/build-mrs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download mihomo
+        run: |
+          set -euo pipefail
+          URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+            | jq -r '.assets[] | select(.name | test("^mihomo-linux-amd64-compatible-.*\\.gz$")) | .browser_download_url' \
+            | head -n1)
+          if [ -z "$URL" ]; then
+            URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+              | jq -r '.assets[] | select(.name | test("^mihomo-linux-amd64-v[0-9].*\\.gz$")) | .browser_download_url' \
+              | head -n1)
+          fi
+          echo "Downloading: $URL"
+          curl -fL "$URL" -o mihomo.gz
+          gunzip -f mihomo.gz
+          chmod +x mihomo
+          ./mihomo -v
+
+      - name: Convert to MRS
+        run: |
+          set -euo pipefail
+          ./mihomo convert-ruleset domain text claude/claude_domains.txt claude/claude_domain.mrs
+          ./mihomo convert-ruleset ipcidr text claude/claude_ips.txt claude/claude_ip.mrs
+          ls -lh claude/*.mrs
+
+      - name: Commit MRS
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add claude/claude_domain.mrs claude/claude_ip.mrs
+          if git diff --cached --quiet; then
+            echo "No MRS changes"
+            exit 0
+          fi
+          git commit -m "chore: rebuild Claude MRS binary rule sets"
+          git push
