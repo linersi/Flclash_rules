@@ -21,17 +21,11 @@ jobs:
       - name: Download mihomo
         run: |
           set -euo pipefail
-          URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
-            | jq -r '.assets[] | select(.name | test("^mihomo-linux-amd64-compatible-.*\\.gz$")) | .browser_download_url' \
-            | head -n1)
-          if [ -z "$URL" ]; then
-            URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
-              | jq -r '.assets[] | select(.name | test("^mihomo-linux-amd64-v[0-9].*\\.gz$")) | .browser_download_url' \
-              | head -n1)
-          fi
+          URL="https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-compatible-v1.19.35.gz"
           curl -fL "$URL" -o mihomo.gz
           gunzip -f mihomo.gz
           chmod +x mihomo
+          ./mihomo -v
 
       - name: Convert to MRS
         run: |
@@ -39,7 +33,6 @@ jobs:
           ./mihomo convert-ruleset domain text talkatone/talkatone_domains.txt talkatone/Talkatone_domain.mrs
           ./mihomo convert-ruleset ipcidr text talkatone/talkatone_ips.txt talkatone/Talkatone_ip.mrs
           ./mihomo convert-ruleset domain text talkatone/talkatone_ads.txt talkatone/Talkatone_Ads.mrs
-          # root-level copies for short URLs
           cp talkatone/Talkatone_domain.mrs Talkatone_domain.mrs
           cp talkatone/Talkatone_ip.mrs Talkatone_ip.mrs
           cp talkatone/Talkatone_Ads.mrs Talkatone_Ads.mrs
