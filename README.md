@@ -8,32 +8,34 @@ FLClash / Mihomo (Clash Meta) 规则集，主要用于 **Claude / Anthropic** �
 
 | 文件 | 说明 |
 |------|------|
-| `claude/claude_domains.txt` | 域名纯文本列表 |
-| `claude/claude_ips.txt` | IP 段纯文本列表（含 IPv6） |
-| `claude/claude_domain.yaml` | 域名规则（behavior: domain, format: yaml） |
-| `claude/claude_ip.yaml` | IP-CIDR 规则（behavior: ipcidr, format: yaml） |
+| `claude/claude_domain.mrs` | **推荐** 域名规则集（MRS 二进制，behavior: domain） |
+| `claude/claude_ip.mrs` | **推荐** IP-CIDR 规则集（含 IPv6，behavior: ipcidr） |
+| `claude/claude_domains.txt` | 域名纯文本列表（源文件） |
+| `claude/claude_ips.txt` | IP 段纯文本列表（源文件） |
+| `claude/claude_domain.yaml` | 域名规则（yaml，备选） |
+| `claude/claude_ip.yaml` | IP-CIDR 规则（yaml，备选） |
 | `claude/claude_classical.yaml` | 混合 classical 规则（域名 + IP） |
 
-> 提示：需要 `.mrs` 二进制时，用下面的 `mihomo convert-ruleset` 命令本地生成后上传，或自行放到客户端规则目录。
+`.mrs` 由 GitHub Actions 在更新 `*_domains.txt` / `*_ips.txt` 后自动重新编译。
 
-## 推荐用法（YAML，开箱即用）
+## 推荐用法（MRS，性能最好）
 
 ```yaml
 rule-providers:
   claude_domain:
     type: http
     behavior: domain
-    format: yaml
-    url: "https://raw.githubusercontent.com/linersi/Flclash_rules/main/claude/claude_domain.yaml"
-    path: ./ruleset/claude_domain.yaml
+    format: mrs
+    url: "https://raw.githubusercontent.com/linersi/Flclash_rules/main/claude/claude_domain.mrs"
+    path: ./ruleset/claude_domain.mrs
     interval: 86400
 
   claude_ip:
     type: http
     behavior: ipcidr
-    format: yaml
-    url: "https://raw.githubusercontent.com/linersi/Flclash_rules/main/claude/claude_ip.yaml"
-    path: ./ruleset/claude_ip.yaml
+    format: mrs
+    url: "https://raw.githubusercontent.com/linersi/Flclash_rules/main/claude/claude_ip.mrs"
+    path: ./ruleset/claude_ip.mrs
     interval: 86400
 ```
 
@@ -48,7 +50,11 @@ rules:
 
 把 `Claude` 换成你自己的固定出口策略组名称。
 
-### 使用 classical 单文件（可选）
+### YAML 备选
+
+把上面的 `format: mrs` 改成 `format: yaml`，并把 url/path 改成对应的 `.yaml` 文件即可。
+
+### classical 单文件（可选）
 
 ```yaml
 rule-providers:
@@ -64,16 +70,6 @@ rules:
   - RULE-SET,claude,Claude
 ```
 
-## 生成 MRS 二进制（可选，性能更好）
-
-```bash
-# 需要本机有 mihomo 可执行文件
-mihomo convert-ruleset domain text claude/claude_domains.txt claude/claude_domain.mrs
-mihomo convert-ruleset ipcidr text claude/claude_ips.txt claude/claude_ip.mrs
-```
-
-生成后把 `.mrs` 放到仓库或本地 `path`，并把 `format` 改为 `mrs` 即可。
-
 ## 覆盖范围
 
 - 核心域名：`anthropic.com`、`claude.ai`、`claude.com`、`clau.de`、MCP 相关等
@@ -86,4 +82,4 @@ mihomo convert-ruleset ipcidr text claude/claude_ips.txt claude/claude_ip.mrs
 
 ## 更新记录
 
-- 2026-12-23：初始版本，整合用户清单 + [VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules) + [ip.net.coffee Claude 规则](https://ip.net.coffee/claude/site.html)
+- 2026-12-23：初始版本 + 自动构建 MRS；整合用户清单、[VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules)、[ip.net.coffee Claude 规则](https://ip.net.coffee/claude/site.html)
