@@ -1,0 +1,60 @@
+name: Build Talkatone MRS
+
+on:
+  push:
+    paths:
+      - 'talkatone/talkatone_domains.txt'
+      - 'talkatone/talkatone_ips.txt'
+      - 'talkatone/talkatone_ads.txt'
+      - '.github/workflows/build-talkatone-mrs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download mihomo
+        run: |
+          set -euo pipefail
+          URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+            | jq -r '.assets[] | select(.name | test("^mihomo-linux-amd64-compatible-.*\\.gz$")) | .browser_download_url' \
+            | head -n1)
+          if [ -z "$URL" ]; then
+            URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+              | jq -r '.assets[] | select(.name | test("^mihomo-linux-amd64-v[0-9].*\\.gz$")) | .browser_download_url' \
+              | head -n1)
+          fi
+          curl -fL "$URL" -o mihomo.gz
+          gunzip -f mihomo.gz
+          chmod +x mihomo
+
+      - name: Convert to MRS
+        run: |
+          set -euo pipefail
+          ./mihomo convert-ruleset domain text talkatone/talkatone_domains.txt talkatone/Talkatone_domain.mrs
+          ./mihomo convert-ruleset ipcidr text talkatone/talkatone_ips.txt talkatone/Talkatone_ip.mrs
+          ./mihomo convert-ruleset domain text talkatone/talkatone_ads.txt talkatone/Talkatone_Ads.mrs
+          # root-level copies for short URLs
+          cp talkatone/Talkatone_domain.mrs Talkatone_domain.mrs
+          cp talkatone/Talkatone_ip.mrs Talkatone_ip.mrs
+          cp talkatone/Talkatone_Ads.mrs Talkatone_Ads.mrs
+          ls -lh talkatone/*.mrs Talkatone_*.mrs
+
+      - name: Commit MRS
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add talkatone/Talkatone_domain.mrs talkatone/Talkatone_ip.mrs talkatone/Talkatone_Ads.mrs \
+                  Talkatone_domain.mrs Talkatone_ip.mrs Talkatone_Ads.mrs
+          if git diff --cached --quiet; then
+            echo "No MRS changes"
+            exit 0
+          fi
+          git commit -m "chore: rebuild Talkatone MRS (full proxy)"
+          git push
