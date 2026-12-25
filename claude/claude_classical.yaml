@@ -34,6 +34,10 @@ payload:
   - DOMAIN-SUFFIX,intercomassets.com
   - DOMAIN-SUFFIX,intercomcdn.com
   - DOMAIN-SUFFIX,interface.feedback
+  - DOMAIN-SUFFIX,ip-api.com
+  - DOMAIN-SUFFIX,ip2location.com
+  - DOMAIN-SUFFIX,ip2location.io
+  - DOMAIN-SUFFIX,ipfoxy.com
   - DOMAIN-SUFFIX,lcicat.org
   - DOMAIN-SUFFIX,lcicollections.org
   - DOMAIN-SUFFIX,mcpservertest.online
