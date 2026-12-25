@@ -41,6 +41,8 @@ mcpservertest.online
 +.modelcontextprotocol.org
 muthos.com
 +.myclientip.com
++.adspower.net
++.adspower.com
 r.stripe.com
 sentry.io
 servd-anthropic-website.b-cdn.net
