@@ -48,8 +48,6 @@ rules:
 | 广告 MRS | https://raw.githubusercontent.com/linersi/Flclash_rules/main/talkatone/Talkatone_Ads.mrs |
 | classical（含 `*-sjc-*.tktn.be`） | https://raw.githubusercontent.com/linersi/Flclash_rules/main/talkatone/talkatone_classical.yaml |
 
-根目录也有同名 MRS：`Talkatone_domain.mrs` / `Talkatone_ip.mrs` / `Talkatone_Ads.mrs`。
-
 ```yaml
 rule-providers:
   talkatone_domain:

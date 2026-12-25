@@ -33,18 +33,14 @@ jobs:
           ./mihomo convert-ruleset domain text talkatone/talkatone_domains.txt talkatone/Talkatone_domain.mrs
           ./mihomo convert-ruleset ipcidr text talkatone/talkatone_ips.txt talkatone/Talkatone_ip.mrs
           ./mihomo convert-ruleset domain text talkatone/talkatone_ads.txt talkatone/Talkatone_Ads.mrs
-          cp talkatone/Talkatone_domain.mrs Talkatone_domain.mrs
-          cp talkatone/Talkatone_ip.mrs Talkatone_ip.mrs
-          cp talkatone/Talkatone_Ads.mrs Talkatone_Ads.mrs
-          ls -lh talkatone/*.mrs Talkatone_*.mrs
+          ls -lh talkatone/*.mrs
 
       - name: Commit MRS
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add talkatone/Talkatone_domain.mrs talkatone/Talkatone_ip.mrs talkatone/Talkatone_Ads.mrs \
-                  Talkatone_domain.mrs Talkatone_ip.mrs Talkatone_Ads.mrs
+          git add talkatone/Talkatone_domain.mrs talkatone/Talkatone_ip.mrs talkatone/Talkatone_Ads.mrs
           if git diff --cached --quiet; then
             echo "No MRS changes"
             exit 0
