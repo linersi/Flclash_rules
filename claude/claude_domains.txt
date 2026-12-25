@@ -32,10 +32,6 @@ intercom.io
 intercomassets.com
 intercomcdn.com
 interface.feedback
-+.ip-api.com
-+.ip2location.com
-+.ip2location.io
-+.ipfoxy.com
 lcicat.org
 lcicollections.org
 mcpservertest.online
@@ -44,6 +40,7 @@ mcpservertest.online
 +.modelcontextprotocol.net
 +.modelcontextprotocol.org
 muthos.com
++.myclientip.com
 r.stripe.com
 sentry.io
 servd-anthropic-website.b-cdn.net
