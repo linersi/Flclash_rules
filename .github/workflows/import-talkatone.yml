@@ -2,9 +2,6 @@ name: Import Talkatone MRS
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/import-talkatone.yml'
 
 permissions:
   contents: write
@@ -23,18 +20,14 @@ jobs:
           curl -fsSL -o talkatone/Talkatone_Ads.mrs "$base/Talkatone_Ads.mrs"
           curl -fsSL -o talkatone/Talkatone_domain.mrs "$base/Talkatone_domain.mrs"
           curl -fsSL -o talkatone/Talkatone_ip.mrs "$base/Talkatone_ip.mrs"
-          # also keep root-level copies for address compatibility
-          cp talkatone/Talkatone_Ads.mrs Talkatone_Ads.mrs
-          cp talkatone/Talkatone_domain.mrs Talkatone_domain.mrs
-          cp talkatone/Talkatone_ip.mrs Talkatone_ip.mrs
-          ls -lh talkatone/ Talkatone_*.mrs
+          ls -lh talkatone/
 
       - name: Commit
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add talkatone/ Talkatone_Ads.mrs Talkatone_domain.mrs Talkatone_ip.mrs
+          git add talkatone/
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
